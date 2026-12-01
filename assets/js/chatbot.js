@@ -46,8 +46,8 @@
   }
 
   var ADDON_ANSWERS = [
-    { re: /awning/, html: '<p>Awning cleaning is <b>$50 to $100</b> per awning, depending on size and condition.</p>', o: {} },
-    { re: /slide|topper/, html: '<p>Slide-out cleaning is <b>$25 each</b>, or <b>$50 each</b> for a slide-out with a fabric topper.</p>', o: {} }
+    { re: /slide|topper/, html: '<p>Slide-outs are <b>$25 each</b>, and slide-out awning toppers are an additional <b>$25 each</b>.</p>', o: {} },
+    { re: /awning/, html: '<p>Stand-alone awnings are <b>$50 each for small awnings</b> and <b>$100 each for large awnings</b>.</p>', o: {} }
   ];
 
   var INTENTS = [
@@ -75,7 +75,7 @@
       return { html: '<p>Booking takes about two minutes:</p><ul><li>Tell us about your RV</li><li>Pick your packages and add-ons</li><li>Choose a date and time</li></ul><p>We confirm by phone or email.</p>', acts: actions([BOOK({}, 'Open booking form'), btn('Call ' + B.phone, 'tel:' + B.tel, 'btn-outline')]) }; } },
     { id: 'addons', re: /\b(add on|add ons|add-on|add-ons|addon|addons|extra|extras|headlight|decal|oxidation|gel coat|water spot|undercarriage|air conditioner|a\/c|awning|awnings|slide|slides|slideout|slide-out|topper)\b/, run: function (m) {
       for (var i = 0; i < ADDON_ANSWERS.length; i++) if (ADDON_ANSWERS[i].re.test(m)) return { html: ADDON_ANSWERS[i].html + '<p>Tell me how many and I\'ll add it to an estimate.</p>', acts: actions([btn('See all add-ons', 'services.html#addons', 'btn-outline'), BOOK({}, 'Add to my booking')]) };
-      return { html: '<p>Optional add-ons:</p><ul><li>Slide-out cleaning: $25 each ($50 with topper)</li><li>Awning cleaning: $50 to $100</li><li>Headlight restoration, decal removal, heavy water spot removal, heavy oxidation and gel coat restoration, undercarriage cleaning, roof-top A/C cleaning and fin straightening: quoted after a quick look</li><li>Low-pressure and high-pressure holding tank cleaning: quoted</li></ul>', acts: actions([btn('See all add-ons', 'services.html#addons', 'btn-outline'), BOOK({}, 'Add to my booking')]) }; } },
+      return { html: '<p>Optional add-ons:</p><ul><li>Slide-outs: $25 each; slide-out awning toppers: an additional $25 each</li><li>Small stand-alone awnings: $50 each; large stand-alone awnings: $100 each</li><li>Headlight restoration, decal removal, heavy water spot removal, heavy oxidation and gel coat restoration, undercarriage cleaning, roof-top A/C cleaning and fin straightening: quoted after a quick look</li><li>Low-pressure and high-pressure holding tank cleaning: quoted</li></ul>', acts: actions([btn('See all add-ons', 'services.html#addons', 'btn-outline'), BOOK({}, 'Add to my booking')]) }; } },
     { id: 'interior', re: /\b(interior|inside|cabin|carpet|carpets|upholstery|vacuum|odor|odors|smell|mold|mildew|leather|vinyl|bathroom|appliance)\b/, run: function () {
       return { html: '<p>We offer three interior levels, priced per linear foot:</p><ul>' + intList() + '</ul><p>Ask about one by name, like "tell me about Level 3 interior", or give me your RV length for a price.</p>', acts: actions([btn('Interior packages', 'services.html#interior', 'btn-outline'), BOOK({}, 'Book interior')]) }; } },
     { id: 'exterior', re: /\b(exterior|outside|wash|wax|ceramic|roof|oxidation|shine|protect|protection|coating|sealant)\b/, run: function () {
@@ -109,23 +109,37 @@
   }
 
   function quote(st) {
-    var o = { len: st.len, ext: st.ext, int: st.int, slides: st.slides, toppers: 0, awnings: st.awnings };
+    var o = {
+      len: st.len, ext: st.ext, int: st.int, slides: st.slides, toppers: st.toppers,
+      awnings: st.awnings, smallAwnings: st.smallAwnings, largeAwnings: st.largeAwnings,
+      slideOutCount: st.slides, homeAddons: true
+    };
     var r = window.DDPricing.estimate(o);
     var rows = r.lines.map(function (l) { return '<li>' + esc(l[0]) + ': <b>' + esc(l[1]) + '</b></li>'; }).join('');
     return { html: '<p>Here\'s a starting estimate:</p><ul>' + rows + '</ul><p><b>Estimated total: ' + window.DDPricing.totalText(r) + '</b></p><p>This is an estimate. We confirm your final price before any work starts.</p>',
       acts: actions([btn('Book this detail', window.DDPricing.bookingHref(o)), btn('Change packages', 'services.html#estimate', 'btn-outline')]) };
   }
 
-  var pending = {}; // remembers what we already know: len, ext, int, slides, awnings
+  var pending = {};
 
   function tryQuote(m) {
     var len = num(m), only = lonelyNum(m), pk = detectPackages(m);
-    var sl = countNear(m, 'slide-?outs?|slides?|slideouts?'), aw = countNear(m, 'awnings?');
+    var sl = countNear(m, 'slide-?outs?|slides?|slideouts?');
+    var tp = countNear(m, '(?:slide-out\\s+)?(?:awning\\s+)?toppers?|fabric\\s+toppers?');
+    var topperSlides = m.match(/\b(\d+)\s+slide-?outs?\s+with\s+(?:fabric\s+)?(?:awning\s+)?toppers?\b/);
+    if (topperSlides && !tp) tp = +topperSlides[1];
+    var smallAw = countNear(m, 'small\\s+(?:stand-alone\\s+)?awnings?');
+    var largeAw = countNear(m, 'large\\s+(?:stand-alone\\s+)?awnings?');
+    var aw = smallAw || largeAw ? 0 : countNear(m, 'awnings?');
     var hasPkg = pk.ext || pk.int, wantsPrice = /\b(price|cost|how much|quote|estimate|total)\b/.test(m);
     if (only && (pending.ext || pending.int)) len = only; else if (only && pending.askLen) len = only;
     if (len) pending.len = len;
     if (pk.ext) pending.ext = pk.ext; if (pk.int) pending.int = pk.int;
-    if (sl) pending.slides = sl; if (aw) pending.awnings = aw;
+    if (sl) pending.slides = sl;
+    if (tp) pending.toppers = tp;
+    if (aw) pending.awnings = aw;
+    if (smallAw) pending.smallAwnings = smallAw;
+    if (largeAw) pending.largeAwnings = largeAw;
     if (pk.ambiguousLevel) { pending.lvl = pk.ambiguousLevel; return { html: '<p>Is that the <b>exterior</b> or the <b>interior</b> package? Level ' + pk.ambiguousLevel + ' comes in both.</p>', chips: ['Level ' + pk.ambiguousLevel + ' exterior', 'Level ' + pk.ambiguousLevel + ' interior'] }; }
     var touched = len || hasPkg;
     if (!touched) return null;

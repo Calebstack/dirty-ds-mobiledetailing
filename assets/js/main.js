@@ -7,6 +7,11 @@
 (function () {
   'use strict';
 
+  var SLIDE_OUT_PRICE = 25;
+  var TOPPER_PRICE = 25;
+  var SMALL_AWNING_PRICE = 50;
+  var LARGE_AWNING_PRICE = 100;
+
   /* 01 helpers ------------------------------------------------------- */
   var $ = function (s, c) { return (c || document).querySelector(s); };
   var $$ = function (s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); };
@@ -137,8 +142,16 @@
     if (e && len) { var a = e.rate * len; low += a; high += a; lines.push([e.short + ' (' + len + ' ft × $' + e.rate + ')', money(a)]); }
     if (i && len) { var b = i.rate * len; low += b; high += b; lines.push([i.short + ' (' + len + ' ft × $' + i.rate + ')', money(b)]); }
     var sl = Math.max(0, +o.slides || 0), tp = Math.max(0, +o.toppers || 0), aw = Math.max(0, +o.awnings || 0);
-    if (sl) { low += sl * 25; high += sl * 25; lines.push(['Slide-outs (' + sl + ' × $25)', money(sl * 25)]); }
-    if (tp) { low += tp * 50; high += tp * 50; lines.push(['Slide-outs with topper (' + tp + ' × $50)', money(tp * 50)]); }
+    if (o.homeAddons) {
+      var smallAw = Math.max(0, +o.smallAwnings || 0), largeAw = Math.max(0, +o.largeAwnings || 0);
+      if (sl) { low += sl * SLIDE_OUT_PRICE; high += sl * SLIDE_OUT_PRICE; lines.push(['Slide-outs (' + sl + ' × ' + money(SLIDE_OUT_PRICE) + ')', money(sl * SLIDE_OUT_PRICE)]); }
+      if (tp) { low += tp * TOPPER_PRICE; high += tp * TOPPER_PRICE; lines.push(['Awning toppers (' + tp + ' × ' + money(TOPPER_PRICE) + ')', money(tp * TOPPER_PRICE)]); }
+      if (smallAw) { low += smallAw * SMALL_AWNING_PRICE; high += smallAw * SMALL_AWNING_PRICE; lines.push(['Small awnings (' + smallAw + ' × ' + money(SMALL_AWNING_PRICE) + ')', money(smallAw * SMALL_AWNING_PRICE)]); }
+      if (largeAw) { low += largeAw * LARGE_AWNING_PRICE; high += largeAw * LARGE_AWNING_PRICE; lines.push(['Large awnings (' + largeAw + ' × ' + money(LARGE_AWNING_PRICE) + ')', money(largeAw * LARGE_AWNING_PRICE)]); }
+    } else {
+      if (sl) { low += sl * 25; high += sl * 25; lines.push(['Slide-outs (' + sl + ' × $25)', money(sl * 25)]); }
+      if (tp) { low += tp * 50; high += tp * 50; lines.push(['Slide-outs with topper (' + tp + ' × $50)', money(tp * 50)]); }
+    }
     if (aw) { low += aw * 50; high += aw * 100; lines.push(['Awnings (' + aw + ' × $50 - $100)', money(aw * 50) + ' - ' + money(aw * 100)]); }
     return { lines: lines, low: low, high: high };
   }
@@ -148,9 +161,18 @@
     if (o.ext) q.push('ext=' + encodeURIComponent(o.ext));
     if (o.int) q.push('int=' + encodeURIComponent(o.int));
     if (o.len) q.push('len=' + encodeURIComponent(o.len));
-    if (o.slides) q.push('slides=' + encodeURIComponent(o.slides));
-    if (o.toppers) q.push('toppers=' + encodeURIComponent(o.toppers));
-    if (o.awnings) q.push('awnings=' + encodeURIComponent(o.awnings));
+    if (o.homeAddons) {
+      q.push('slideOutCount=' + encodeURIComponent(o.slideOutCount || 0));
+      q.push('toppers=' + encodeURIComponent(o.toppers || 0));
+      q.push('smallAwnings=' + encodeURIComponent(o.smallAwnings || 0));
+      q.push('largeAwnings=' + encodeURIComponent(o.largeAwnings || 0));
+      q.push('homeAddons=1');
+    } else {
+      if (o.slides) q.push('slides=' + encodeURIComponent(o.slides));
+      if (o.toppers) q.push('toppers=' + encodeURIComponent(o.toppers));
+      if (o.awnings) q.push('awnings=' + encodeURIComponent(o.awnings));
+    }
+    if (o.makeModel) q.push('makeModel=' + encodeURIComponent(o.makeModel));
     return 'booking.html' + (q.length ? '?' + q.join('&') : '') + '#book';
   }
   window.DDPricing = { estimate: estimate, totalText: totalText, bookingHref: bookingHref, money: money };
@@ -160,14 +182,44 @@
     var q = $('[data-quote]');
     if (q && DD) {
       var get = function (k) { return $('[data-q="' + k + '"]', q); };
-      var out = $('[data-q-total]', q), book = $('[data-q-book]', q);
-      var update = function () {
-        var o = { len: get('len').value, ext: get('ext').value, int: get('int').value };
-        var r = estimate(o);
-        out.textContent = (o.ext || o.int) && o.len ? totalText(r) : '$0';
-        book.setAttribute('href', bookingHref(o));
+      var out = $('[data-q-total]', q), book = $('[data-q-book]', q), lines = $('[data-q-lines]', q);
+      var count = function (value) {
+        var parsed = Number(value);
+        return isFinite(parsed) && parsed > 0 ? Math.min(20, Math.floor(parsed)) : 0;
       };
-      ['len', 'ext', 'int'].forEach(function (k) { get(k).addEventListener('input', update); get(k).addEventListener('change', update); });
+      var update = function () {
+        var o = {
+          len: get('len').value,
+          ext: get('ext').value,
+          int: get('int').value,
+          slides: count(get('slides').value),
+          toppers: count(get('toppers').value),
+          smallAwnings: count(get('smallAwnings').value),
+          largeAwnings: count(get('largeAwnings').value),
+          homeAddons: true,
+          makeModel: get('makeModel').value.trim()
+        };
+        var r = estimate(o);
+        lines.innerHTML = r.lines.map(function (line) {
+          return '<li><span>' + line[0] + '</span><span>' + line[1] + '</span></li>';
+        }).join('');
+        out.textContent = totalText(r);
+        book.setAttribute('href', bookingHref({
+          len: o.len,
+          ext: o.ext,
+          int: o.int,
+          slideOutCount: o.slides,
+          toppers: o.toppers,
+          smallAwnings: o.smallAwnings,
+          largeAwnings: o.largeAwnings,
+          makeModel: o.makeModel,
+          homeAddons: true
+        }));
+      };
+      ['len', 'ext', 'int', 'makeModel', 'slides', 'toppers', 'smallAwnings', 'largeAwnings'].forEach(function (k) {
+        get(k).addEventListener('input', update);
+        get(k).addEventListener('change', update);
+      });
       update();
     }
 
@@ -207,19 +259,37 @@
     if (p.get('int')) setRadio('interiorPackage', p.get('int'));
     if (p.get('len')) f('rvLength').value = p.get('len');
     var sl = +p.get('slides') || 0, tp = +p.get('toppers') || 0, aw = +p.get('awnings') || 0;
-    if (sl || tp) { f('slideOuts').value = sl + tp; f('slideOutToppers').value = tp; }
-    if (aw) f('standaloneAwnings').value = aw;
+    var slideOutCount = +p.get('slideOutCount') || 0;
+    var smallAw = +p.get('smallAwnings') || 0, largeAw = +p.get('largeAwnings') || 0;
+    var homeAddons = p.get('homeAddons') === '1';
+    if (p.has('slideOutCount') || tp) { f('slideOuts').value = slideOutCount; f('slideOutToppers').value = tp; }
+    else if (sl || tp) { f('slideOuts').value = sl + tp; f('slideOutToppers').value = tp; }
+    if (aw || smallAw || largeAw || p.has('smallAwnings') || p.has('largeAwnings')) f('standaloneAwnings').value = aw + smallAw + largeAw;
+    if (p.get('makeModel') && f('rvMakeModel')) f('rvMakeModel').value = p.get('makeModel');
+    var quickAwningBreakdown = smallAw || largeAw ? { small: smallAw, large: largeAw } : null;
+    if ((smallAw || largeAw) && f('notes') && !f('notes').value.trim()) {
+      f('notes').value = 'Quick Price Check details: Slide-outs: ' + slideOutCount +
+        '; slide-out awning toppers: ' + tp +
+        '; small stand-alone awnings: ' + smallAw +
+        '; large stand-alone awnings: ' + largeAw + '.';
+    }
     var tick = function (id) { var c = $('[data-addon="' + id + '"]', form); if (c) c.checked = true; };
-    if (sl) tick('slide'); if (tp) tick('slidetopper'); if (aw) tick('awning');
+    if (sl || slideOutCount) tick('slide');
+    if (tp) tick('slidetopper');
+    if (aw || smallAw || largeAw) tick('awning');
 
     var sLines = $('[data-s-lines]'), sTotal = $('[data-s-total]');
     function state() {
       var slideOuts = +f('slideOuts').value || 0, toppers = +f('slideOutToppers').value || 0;
+      var standaloneSelected = $('[data-addon="awning"]', form).checked;
       return {
         len: f('rvLength').value, ext: $('input[name="exteriorPackage"]:checked', form).value, int: $('input[name="interiorPackage"]:checked', form).value,
-        slides: $('[data-addon="slide"]', form).checked ? Math.max(0, slideOuts - toppers) : 0,
+        slides: $('[data-addon="slide"]', form).checked ? (homeAddons ? slideOuts : Math.max(0, slideOuts - toppers)) : 0,
         toppers: $('[data-addon="slidetopper"]', form).checked ? toppers : 0,
-        awnings: $('[data-addon="awning"]', form).checked ? (+f('standaloneAwnings').value || 0) : 0
+        awnings: standaloneSelected && !quickAwningBreakdown ? (+f('standaloneAwnings').value || 0) : 0,
+        smallAwnings: standaloneSelected && quickAwningBreakdown ? quickAwningBreakdown.small : 0,
+        largeAwnings: standaloneSelected && quickAwningBreakdown ? quickAwningBreakdown.large : 0,
+        homeAddons: homeAddons
       };
     }
     function summary() {
@@ -231,6 +301,8 @@
       sTotal.textContent = totalText(r);
       return { o: o, r: r, quoteOnly: quoteOnly };
     }
+    f('standaloneAwnings').addEventListener('input', function () { quickAwningBreakdown = null; });
+    f('standaloneAwnings').addEventListener('change', function () { quickAwningBreakdown = null; });
     form.addEventListener('input', summary); form.addEventListener('change', summary); summary();
 
     var btn = $('#submitBtn'), label = btn.textContent;

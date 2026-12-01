@@ -224,10 +224,15 @@ h3 { font-size: 1.2rem; }
 .quote h2 { font-size: 1.25rem; margin: 0; text-align: center; }
 .quote label, .estimator label { display: grid; gap: 5px; font-weight: 700; font-size: .84rem; color: var(--teal); }
 .quote__row { display: grid; grid-template-columns: 110px 1fr; gap: 12px; }
+.quote__addons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .quote select, .quote input, .estimator select, .estimator input { width: 100%; padding: 11px 12px; border: 2px solid var(--teal-deep); border-radius: 8px; background: var(--cream); font-weight: 600; color: var(--ink); }
 .fld { position: relative; display: block; }
 .fld input { padding-right: 30px; }
 .fld i { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); font-style: normal; font-size: .8rem; color: var(--teal-mid); }
+.quote__breakdown { display: grid; gap: 5px; margin: 0; padding: 10px 0; border-top: 1px solid var(--line); font-size: .78rem; line-height: 1.4; }
+.quote__breakdown li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; }
+.quote__breakdown li span:first-child { overflow-wrap: anywhere; }
+.quote__breakdown li span:last-child { white-space: nowrap; font-weight: 700; }
 .quote__total { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 12px 14px; background: var(--teal-deep); color: var(--cream); border-radius: 10px; }
 .quote__total span { font-size: .85rem; font-weight: 600; color: var(--tan); }
 .quote__total output { font-family: var(--font-display); font-size: 2rem; color: var(--gold); line-height: 1; }
