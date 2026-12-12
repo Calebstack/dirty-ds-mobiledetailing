@@ -16,6 +16,20 @@
    ========================================================================= */
 (function () {
   'use strict';
+  var CHATBOT_ENABLED = false;
+  if (!CHATBOT_ENABLED) {
+    document.documentElement.classList.add('chatbot-disabled');
+    var mobileBookCta = document.querySelector('body.mobile-book-page .mobile-book-cta');
+    if (mobileBookCta) {
+      var callCta = document.createElement('a');
+      callCta.className = 'mobile-call-cta';
+      callCta.href = 'tel:+13605845842';
+      callCta.setAttribute('aria-label', "Call Dirty D's");
+      callCta.innerHTML = '<svg class="ic" aria-hidden="true"><use href="#i-phone"/></svg>';
+      mobileBookCta.parentNode.insertBefore(callCta, mobileBookCta.nextSibling);
+    }
+    return;
+  }
   var DD = window.DD;
   if (!DD) return;
   var CFG = window.DD_CHAT_CONFIG || {};
