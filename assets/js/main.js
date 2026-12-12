@@ -68,6 +68,15 @@
     }
   });
 
+  safe(function () {
+    var cta = $('.mobile-book-cta'), footer = $('footer');
+    if (!cta || !footer || !('IntersectionObserver' in window)) return;
+    var footerObserver = new IntersectionObserver(function (entries) {
+      document.body.classList.toggle('footer-visible', entries[0].isIntersecting);
+    }, { rootMargin: '0px 0px -72px 0px' });
+    footerObserver.observe(footer);
+  });
+
   /* 03 reveal, counters, bubbles ------------------------------------ */
   safe(function () {
     document.documentElement.classList.add('js');
@@ -176,6 +185,93 @@
     return 'booking.html' + (q.length ? '?' + q.join('&') : '') + '#book';
   }
   window.DDPricing = { estimate: estimate, totalText: totalText, bookingHref: bookingHref, money: money };
+
+  safe(function () {
+    var rows = $('[data-price-examples]');
+    if (!rows || !DD) return;
+    var lengths = [25, 30, 35, 40];
+    DD.exterior.concat(DD.interior).forEach(function (pkg) {
+      var row = document.createElement('tr');
+      var name = document.createElement('th');
+      name.scope = 'row';
+      name.textContent = pkg.short;
+      row.appendChild(name);
+      lengths.forEach(function (length) {
+        var cell = document.createElement('td');
+        cell.textContent = money(pkg.rate * length);
+        row.appendChild(cell);
+      });
+      rows.appendChild(row);
+    });
+  });
+
+  (function () {
+    var mapElement = $('#service-map');
+    if (!mapElement || !DD || !DD.business || !DD.business.cities) return;
+    var status = $('[data-map-status]');
+    var started = false;
+    function showMapError() {
+      if (status) {
+        status.textContent = 'The map could not load. The complete service-area list is available beside it.';
+        status.hidden = false;
+      }
+    }
+    function loadMap() {
+      if (started) return;
+      started = true;
+      var css = document.createElement('link');
+      css.rel = 'stylesheet';
+      css.href = 'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css';
+      css.integrity = 'sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=';
+      css.crossOrigin = 'anonymous';
+      css.onerror = showMapError;
+      document.head.appendChild(css);
+
+      var script = document.createElement('script');
+      script.src = 'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js';
+      script.integrity = 'sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=';
+      script.crossOrigin = 'anonymous';
+      script.async = true;
+      script.onerror = showMapError;
+      script.onload = function () {
+        if (!window.L) { showMapError(); return; }
+        var map = window.L.map(mapElement, { scrollWheelZoom: false });
+        var tiles = window.L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>',
+          maxZoom: 19
+        });
+        tiles.on('tileerror', showMapError);
+        tiles.addTo(map);
+        var bounds = [];
+        DD.business.cities.forEach(function (city) {
+          var point = [city.lat, city.lng];
+          bounds.push(point);
+          var label = document.createElement('strong');
+          label.textContent = city.name;
+          window.L.circleMarker(point, {
+            radius: 5,
+            color: '#142320',
+            weight: 1,
+            fillColor: '#A9503A',
+            fillOpacity: 0.9
+          }).addTo(map).bindPopup(label);
+        });
+        map.fitBounds(bounds, { padding: [16, 16], maxZoom: 7 });
+      };
+      document.head.appendChild(script);
+    }
+    if ('IntersectionObserver' in window) {
+      var observer = new IntersectionObserver(function (entries) {
+        if (entries[0].isIntersecting) {
+          observer.disconnect();
+          loadMap();
+        }
+      }, { rootMargin: '250px' });
+      observer.observe(mapElement);
+    } else {
+      loadMap();
+    }
+  })();
 
   safe(function () {
     // hero quick price check
