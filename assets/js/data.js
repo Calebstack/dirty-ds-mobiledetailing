@@ -104,8 +104,8 @@ window.DD = {
  "exterior": [
   {
    "id": "basic",
-   "name": "Basic Exterior Detail Package",
-   "short": "Basic Exterior",
+   "name": "Level 1: Quick Clean",
+   "short": "Level 1: Quick Clean",
    "rate": 10,
    "tag": "Fast refresh",
    "best": "Customers wanting a clean, refreshed RV: routine maintenance, pre-trip and post-trip cleaning, and RVs without heavy oxidation or stains.",
@@ -128,8 +128,8 @@ window.DD = {
   },
   {
    "id": "level2",
-   "name": "Level 2 Detail Package",
-   "short": "Level 2 Exterior",
+   "name": "Level 2: Deluxe Clean",
+   "short": "Level 2: Deluxe Clean",
    "rate": 15,
    "tag": "6-month spray wax",
    "best": "A deeper clean and a better appearance: seasonal maintenance, storage prep, and owners who want improved shine and protection.",
@@ -154,8 +154,8 @@ window.DD = {
   },
   {
    "id": "ultimate",
-   "name": "Ultimate Exterior Package",
-   "short": "Ultimate Exterior",
+   "name": "Level 3: Ultimate Clean",
+   "short": "Level 3: Ultimate Clean",
    "rate": 25,
    "tag": "1.5-year protection",
    "best": "The highest level of care, protection and visual improvement. Ideal for sellers, high-end motorhomes and campers, and owners who want top-tier, 1.5-year protection for their investment.",
@@ -184,8 +184,8 @@ window.DD = {
  "interior": [
   {
    "id": "express",
-   "name": "Level 1: Express / Basic Interior Detail",
-   "short": "Level 1 Interior",
+   "name": "Level 1: Quick Clean",
+   "short": "Level 1: Quick Clean",
    "rate": 10,
    "tag": "Quick upkeep",
    "best": "Routine upkeep, light dust removal, or prepping a clean cabin for a short trip.",
@@ -204,8 +204,8 @@ window.DD = {
   },
   {
    "id": "deluxe",
-   "name": "Level 2: Intermediate / Deluxe Interior Detail",
-   "short": "Level 2 Interior",
+   "name": "Level 2: Deluxe Clean",
+   "short": "Level 2: Deluxe Clean",
    "rate": 15,
    "tag": "Post-trip refresh",
    "best": "Seasonal cleanings, post-trip refreshes, or moderate buildup.",
@@ -225,8 +225,8 @@ window.DD = {
   },
   {
    "id": "deep",
-   "name": "Level 3: Comprehensive / Deep Clean Interior Detail",
-   "short": "Level 3 Interior",
+   "name": "Level 3: Ultimate Clean",
+   "short": "Level 3: Ultimate Clean",
    "rate": 25,
    "tag": "Deep clean",
    "best": "Heavily used cabins, sanitizing after long-term storage, buying or selling a rig, or removing stubborn odors.",
@@ -276,17 +276,14 @@ window.DD = {
   {
    "id": "roofac",
    "name": "Roof-top air conditioner maintenance cleaning and fin straightening",
-   "kind": "quote"
-  },
-  {
-   "id": "tanklow",
-   "name": "Low-pressure holding tank cleaning",
-   "kind": "quote"
+   "kind": "fixed",
+   "price": 200
   },
   {
    "id": "tankhigh",
-   "name": "High-pressure holding tank deep cleaning",
-   "kind": "quote"
+   "name": "High-pressure holding tank hydro-jet deep cleaning",
+   "kind": "fixed",
+   "price": 300
   },
   {
    "id": "slide",
@@ -323,7 +320,7 @@ window.DD = {
   },
   {
    "q": "How much does mobile RV detailing cost?",
-   "a": "Exterior and interior packages are priced per linear foot of your RV: $10 per foot for Basic Exterior and Level 1 Interior, $15 for Level 2, and $25 for the Ultimate Exterior and Level 3 Interior packages. Add-ons are priced separately. Your final quote depends on your RV's size, condition and the services you choose, and we confirm it before any work starts."
+   "a": "Exterior and interior packages are priced per linear foot of your RV: $10 per foot for Level 1: Quick Clean, $15 for Level 2: Deluxe Clean, and $25 for Level 3: Ultimate Clean (both exterior and interior). Add-ons are priced separately. Your final quote depends on your RV's size, condition and the services you choose, and we confirm it before any work starts."
   },
   {
    "q": "Can I book an exterior and an interior package together?",
@@ -331,7 +328,7 @@ window.DD = {
   },
   {
    "q": "Do you offer a ceramic coating?",
-   "a": "Yes. The Ultimate Exterior Package includes a premium ceramic coating and wax, a 1.5-year protectant."
+   "a": "Yes. The Level 3: Ultimate Clean includes a premium ceramic coating and wax, a 1.5-year protectant."
   }
  ]
 };

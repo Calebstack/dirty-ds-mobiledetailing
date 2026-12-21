@@ -162,6 +162,9 @@
       if (tp) { low += tp * 50; high += tp * 50; lines.push(['Slide-outs with topper (' + tp + ' × $50)', money(tp * 50)]); }
     }
     if (aw) { low += aw * 50; high += aw * 100; lines.push(['Awnings (' + aw + ' × $50 - $100)', money(aw * 50) + ' - ' + money(aw * 100)]); }
+    var ac = Math.max(0, +o.roofAC || 0);
+    if (ac) { low += ac * 200; high += ac * 200; lines.push(['A/C maintenance cleaning (' + ac + ' × $200)', money(ac * 200)]); }
+    if (o.tankHigh) { low += 300; high += 300; lines.push(['High-pressure holding tank hydro-jet deep cleaning', money(300)]); }
     return { lines: lines, low: low, high: high };
   }
   function totalText(r) { return r.low === r.high ? money(r.low) : money(r.low) + ' - ' + money(r.high); }
@@ -385,7 +388,9 @@
         awnings: standaloneSelected && !quickAwningBreakdown ? (+f('standaloneAwnings').value || 0) : 0,
         smallAwnings: standaloneSelected && quickAwningBreakdown ? quickAwningBreakdown.small : 0,
         largeAwnings: standaloneSelected && quickAwningBreakdown ? quickAwningBreakdown.large : 0,
-        homeAddons: homeAddons
+        homeAddons: homeAddons,
+        roofAC: $('[data-addon="roofac"]', form).checked ? Math.max(1, +(f('acUnits') && f('acUnits').value) || 1) : 0,
+        tankHigh: $('[data-addon="tankhigh"]', form).checked
       };
     }
     function summary() {
